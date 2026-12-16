@@ -48,8 +48,12 @@ export async function POST(request: NextRequest) {
     const client = new Anthropic({ apiKey })
 
     const stream = await client.messages.stream({
-      model: 'claude-sonnet-4-20250514',
+      // Sonnet 4 (claude-sonnet-4-20250514) was retired on 2026-06-15.
+      model: 'claude-sonnet-5-5',
       max_tokens: 1024,
+      // No extended thinking, so max_tokens stays for the reply. The SDK
+      // types don't list between_tools yet, hence the spread.
+      ...({ thinking: { type: 'between_tools' } } as Record<string, unknown>),
       system: SYSTEM_PROMPT,
       messages: messages.map((m: { role: string; content: string }) => ({
         role: m.role as 'user' | 'assistant',
@@ -68,6 +72,10 @@ export async function POST(request: NextRequest) {
             ) {
               controller.enqueue(encoder.encode(event.delta.text))
             }
+          }
+          const final = await stream.finalMessage()
+          if ((final.stop_reason as string) === 'refusal') {
+            controller.enqueue(encoder.encode(FALLBACK_RESPONSE))
           }
           controller.close()
         } catch {
