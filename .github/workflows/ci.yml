@@ -43,6 +43,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # pyo3 0.23 supports Python <= 3.13; the runner default (3.14) fails the build.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -70,6 +75,10 @@ jobs:
           cache-dependency-path: backend/requirements.txt
 
       - run: pip install -r requirements.txt
+      # tests import the compiled wave_backend extension; build a wheel and
+      # install it (maturin develop needs a venv, which this job does not have)
+      - run: maturin build --features extension-module -o dist
+      - run: pip install dist/*.whl
       - run: mypy python/
       - run: python -m pytest tests/ -v
 

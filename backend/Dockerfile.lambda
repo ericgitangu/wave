@@ -27,7 +27,7 @@ COPY src/ src/
 # Build wheel targeting the Lambda Python 3.12 — only this step needs python3.12 on
 # PATH and its libs on LD_LIBRARY_PATH (to find and link libpython3.12).
 RUN PATH="/var/lang/bin:${PATH}" LD_LIBRARY_PATH="/var/lang/lib" \
-    maturin build --release --interpreter python3.12 \
+    maturin build --release --features extension-module --interpreter python3.12 \
     && ls -la target/wheels/
 
 # Stage 2: Lambda runtime with compiled Rust .so + Python handlers

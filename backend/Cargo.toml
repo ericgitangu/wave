@@ -7,8 +7,13 @@ edition = "2021"
 name = "wave_backend"
 crate-type = ["cdylib"]
 
+[features]
+# Only the maturin wheel build enables this (--features extension-module). It tells
+# pyo3 not to link libpython, which the cdylib must not do but `cargo test` must.
+extension-module = ["pyo3/extension-module"]
+
 [dependencies]
-pyo3 = { version = "0.23", features = ["extension-module"] }
+pyo3 = "0.23"
 reqwest = { version = "0.12", features = ["json", "blocking"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

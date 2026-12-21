@@ -277,7 +277,10 @@ export async function POST(request: NextRequest) {
         const local = localClassify(text)
         // Use local detection if it found a non-en/sw language, otherwise trust Lambda
         const lang = (local.language !== 'en' && local.language !== 'sw') ? local.language : lambdaLang
-        const intent = data.intent ?? local.intent
+        // The Lambda only knows sw/en and answers "unknown" for everything else;
+        // keep our keyword match when it has no real intent.
+        const intent =
+          data.intent && data.intent !== 'unknown' ? data.intent : local.intent
         const response = RESPONSES[lang]?.[intent] ?? RESPONSES.en.unknown
         return NextResponse.json({
           ...data,
