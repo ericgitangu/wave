@@ -81,6 +81,9 @@ jobs:
       - run: pip install dist/*.whl
       - run: mypy python/
       - run: python -m pytest tests/ -v
+        env:
+          # handler.py builds a boto3 client at import time
+          AWS_DEFAULT_REGION: us-east-1
 
   infra:
     runs-on: ubuntu-latest
