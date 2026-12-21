@@ -12,9 +12,9 @@ class TestHandlerMissingToken:
     def test_handler_missing_token(self) -> None:
         """Handler should return 422 when token is empty."""
         with patch.dict("os.environ", {"TABLE_NAME": "TestTable"}):
-            with patch("handler.submit_resume") as mock_submit:
+            with patch("python.handler.submit_resume") as mock_submit:
                 mock_submit.side_effect = ValueError("token must not be empty")
-                with patch("handler.table"):
+                with patch("python.handler.table"):
                     from python.handler import handler
 
                     result = handler(

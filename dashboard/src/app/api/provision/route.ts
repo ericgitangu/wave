@@ -32,6 +32,30 @@ async function checkLambda(name: string): Promise<ServiceState> {
   }
 }
 
+const VOICE_API_URL = process.env.NEXT_PUBLIC_VOICE_API_URL
+  ?? 'https://96lch8ou19.execute-api.us-east-1.amazonaws.com/voice'
+const LANGDETECT_API_URL = process.env.NEXT_PUBLIC_LANGDETECT_API_URL
+  ?? 'https://dzl1p5fct7.execute-api.us-east-1.amazonaws.com/detect-language'
+
+// The dashboard host has no AWS credentials, so GetFunction reports "down" or
+// "not deployed" even when the API is live. A 2xx from the public API Gateway
+// endpoint is the ground truth; fall back to the Lambda lookup otherwise.
+async function checkHttp(url: string, lambdaName: string): Promise<ServiceState> {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'hello' }),
+      signal: AbortSignal.timeout(8_000),
+      cache: 'no-store',
+    })
+    if (res.ok) return 'up'
+  } catch {
+    // fall through to the SDK lookup
+  }
+  return checkLambda(lambdaName)
+}
+
 async function checkBedrock(modelId: string): Promise<ServiceState> {
   try {
     const body = modelId.includes('anthropic')
@@ -59,10 +83,10 @@ async function checkBedrock(modelId: string): Promise<ServiceState> {
 async function getStatus(): Promise<ProvisionStatus> {
   const results = await Promise.allSettled([
     checkLambda('wave-submission-handler'),
-    checkLambda('wave-voice-handler'),
+    checkHttp(VOICE_API_URL, 'wave-voice-handler'),
     checkBedrock('us.anthropic.claude-3-5-haiku-20241022-v1:0'),
     checkBedrock('amazon.titan-embed-text-v2:0'),
-    checkLambda('wave-langdetect'),
+    checkHttp(LANGDETECT_API_URL, 'wave-langdetect'),
   ])
 
   const resolve = (r: PromiseSettledResult<ServiceState>): ServiceState =>

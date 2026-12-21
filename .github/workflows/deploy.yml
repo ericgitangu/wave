@@ -51,6 +51,9 @@ jobs:
           AWS_DEFAULT_REGION: us-east-1
 
   submit-resume:
+    # DISABLED: one-shot external submission (POSTs payload/resume.json to the
+    # Wave API). Must never fire from a merge to main. Re-enable only by hand.
+    if: false
     needs: [deploy-dashboard, deploy-backend]
     runs-on: ubuntu-latest
     steps:

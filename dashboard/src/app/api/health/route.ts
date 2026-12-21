@@ -31,6 +31,30 @@ async function probeLambda(functionName: string): Promise<ServiceStatus> {
   }
 }
 
+const VOICE_API_URL = process.env.NEXT_PUBLIC_VOICE_API_URL
+  ?? 'https://96lch8ou19.execute-api.us-east-1.amazonaws.com/voice'
+const LANGDETECT_API_URL = process.env.NEXT_PUBLIC_LANGDETECT_API_URL
+  ?? 'https://dzl1p5fct7.execute-api.us-east-1.amazonaws.com/detect-language'
+
+// The dashboard (Vercel) has no AWS credentials, so a Lambda DryRun can only ever
+// say "degraded". Probe the public API Gateway endpoint instead (what users hit),
+// and fall back to the Lambda DryRun when the HTTP probe fails.
+async function probeHttp(url: string, functionName: string): Promise<ServiceStatus> {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'hello' }),
+      signal: AbortSignal.timeout(8_000),
+      cache: 'no-store',
+    })
+    if (res.ok) return 'up'
+  } catch {
+    // fall through to the SDK probe
+  }
+  return probeLambda(functionName)
+}
+
 async function probeBedrock(modelId: string, lambdaName?: string): Promise<ServiceStatus> {
   // First try invoking the model directly
   try {
@@ -80,10 +104,10 @@ export async function GET() {
   const [submission, voice, bedrockClaude, bedrockTitan, langDetect] =
     await Promise.allSettled([
       probeLambda('wave-submission-handler'),
-      probeLambda('wave-voice-handler'),
+      probeHttp(VOICE_API_URL, 'wave-voice-handler'),
       probeBedrock('us.anthropic.claude-3-5-haiku-20241022-v1:0', 'wave-bedrock-sentiment'),
       probeBedrock('amazon.titan-embed-text-v2:0'),
-      probeLambda('wave-langdetect'),
+      probeHttp(LANGDETECT_API_URL, 'wave-langdetect'),
     ])
 
   const resolve = (r: PromiseSettledResult<ServiceStatus>): ServiceStatus =>

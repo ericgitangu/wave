@@ -1,7 +1,7 @@
 .PHONY: build test deploy clean
 
 build:
-	maturin build --release
+	maturin build --release --features extension-module
 
 test:
 	cargo test
