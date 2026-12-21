@@ -67,7 +67,7 @@ const PAYLOAD_PREVIEW = {
     github: 'https://github.com/ericgitangu',
     portfolio: 'https://developer.ericgitangu.com',
     resume: 'https://resume.ericgitangu.com',
-    showcase: 'https://wave-apply.ericgitangu.com',
+    showcase: 'https://wave.ericgitangu.com',
   },
   summary:
     'Full-stack engineer with 10+ years experience, based in Nairobi...',

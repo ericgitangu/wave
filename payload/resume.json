@@ -4,7 +4,7 @@
     "timezone": "Africa/Nairobi",
     "version": "2.0",
     "author": "Eric Gitangu (Deveric)",
-    "showcase": "https://wave-apply.ericgitangu.com"
+    "showcase": "https://wave.ericgitangu.com"
   },
 
   "applicant": {
@@ -26,7 +26,7 @@
     "github": "https://github.com/ericgitangu",
     "portfolio": "https://developer.ericgitangu.com",
     "resume": "https://resume.ericgitangu.com",
-    "showcase": "https://wave-apply.ericgitangu.com",
+    "showcase": "https://wave.ericgitangu.com",
     "mpesa_case_study": "https://github.com/ericgitangu/M-PESA-Real-Time-Loyalty-Engine-Architecture-Case_Study-Submission"
   },
 
@@ -182,7 +182,7 @@
         "ml": ["Bedrock Claude 3 Haiku", "Titan Embeddings V2", "XLM-RoBERTa on SageMaker"],
         "infra": ["AWS CDK", "Lambda (Docker)", "DynamoDB", "EventBridge", "API Gateway", "Fly.io"]
       },
-      "url": "https://wave-apply.ericgitangu.com"
+      "url": "https://wave.ericgitangu.com"
     },
     {
       "name": "UniCorns",

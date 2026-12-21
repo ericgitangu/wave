@@ -271,17 +271,17 @@ flyctl secrets set \
 
 The dashboard is deployed to Fly.io as `wave-apply-ericgitangu.fly.dev`.
 
-To use a custom domain (`wave-apply.ericgitangu.com`):
+To use a custom domain (`wave.ericgitangu.com`):
 
 ```bash
 # 1. Add certificate on Fly
-flyctl certs add wave-apply.ericgitangu.com -a wave-apply-ericgitangu
+flyctl certs add wave.ericgitangu.com -a wave-apply-ericgitangu
 
 # 2. Add CNAME in your DNS provider
 # wave-apply  CNAME  wave-apply-ericgitangu.fly.dev
 
 # 3. Verify
-flyctl certs show wave-apply.ericgitangu.com -a wave-apply-ericgitangu
+flyctl certs show wave.ericgitangu.com -a wave-apply-ericgitangu
 ```
 
 ## Cost Management

@@ -30,7 +30,7 @@
       "description": "Polyglot application: Rust+PyO3 backend, Next.js PWA dashboard, Afri-Voice multilingual agent demo, JD alignment matrix.",
       "relevance": ["Rust+Python", "PWA", "Voice AI", "LLM"],
       "tech": ["Rust", "PyO3", "Python", "Next.js", "AWS CDK", "Web Speech API"],
-      "url": "https://wave-apply.ericgitangu.com",
+      "url": "https://wave.ericgitangu.com",
       "highlights": ["Rust+PyO3 polyglot backend", "Voice intent classification", "PWA with offline support", "CDK infrastructure"],
       "metrics": {"type": "Application", "stack": "Polyglot", "region": "Global"}
     },

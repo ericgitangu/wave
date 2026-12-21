@@ -150,7 +150,7 @@ export default async function Image() {
               marginTop: 12,
             }}
           >
-            wave-apply.ericgitangu.com
+            wave.ericgitangu.com
           </div>
         </div>
 

@@ -5,17 +5,29 @@ FROM rust:1.85-bookworm AS builder
 
 # Copy Python 3.12 from Lambda base image
 COPY --from=python-base /var/lang /var/lang
-ENV PATH="/var/lang/bin:${PATH}"
-ENV LD_LIBRARY_PATH="/var/lang/lib:${LD_LIBRARY_PATH}"
 
-RUN pip3 install "maturin[patchelf]"
+# Do NOT put the copied Lambda Python's libs on the global PATH/LD_LIBRARY_PATH:
+# those Amazon-Linux libs shadow this builder's Debian libssl/libstdc++ and break
+# pip's _ssl, apt/dpkg AND cargo. maturin is a Rust tool, so install it with cargo
+# (its own TLS); patchelf (maturin's rpath fixups) comes from apt. PATH and
+# LD_LIBRARY_PATH for python3.12 are scoped to the maturin build step below.
+# maturin is pinned to the newest release that supports this image's rustc 1.85
+# (1.16+ needs rustc 1.89); bump both together if the toolchain is upgraded.
+# --locked uses maturin's shipped Cargo.lock so its deps stay on rustc-1.85-safe
+# versions (without it, cargo resolves deps to newer releases that need 1.88+).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends patchelf \
+    && rm -rf /var/lib/apt/lists/* \
+    && cargo install --locked maturin --version 1.11.5
 
 WORKDIR /build
 COPY Cargo.toml Cargo.lock* ./
 COPY src/ src/
 
-# Build wheel targeting Python 3.12
-RUN maturin build --release --interpreter python3.12 \
+# Build wheel targeting the Lambda Python 3.12 — only this step needs python3.12 on
+# PATH and its libs on LD_LIBRARY_PATH (to find and link libpython3.12).
+RUN PATH="/var/lang/bin:${PATH}" LD_LIBRARY_PATH="/var/lang/lib" \
+    maturin build --release --interpreter python3.12 \
     && ls -la target/wheels/
 
 # Stage 2: Lambda runtime with compiled Rust .so + Python handlers
