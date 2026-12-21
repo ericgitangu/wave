@@ -34,12 +34,12 @@ All notable changes to the Wave project will be documented in this file.
 - **Upstash Redis** — Persistent submission history via Upstash Redis free tier (survives deploys)
 - **Environment docs** — `.env.prod` for production, Fly.io secrets setup in README
 - **Setup & Troubleshooting docs** — Local dev prerequisites, Docker workflow, PyO3/Python fixes, DNS setup
-- **DNS section** — Custom domain `wave-apply.ericgitangu.com` CNAME instructions
+- **DNS section** — Custom domain `wave.ericgitangu.com` CNAME instructions
 
 ### Changed
 - Submissions GET endpoint reads from Redis instead of returning hardcoded data
 - Submissions trigger POST persists each attempt to Redis with status labels (`delivered`, `auth_rejected`, `rate_limited`, `error`)
-- Production voice URL updated from localhost to `https://wave-apply.ericgitangu.com/api/voice`
+- Production voice URL updated from localhost to `https://wave.ericgitangu.com/api/voice`
 - README badges: added Upstash Redis
 
 ### Fixed

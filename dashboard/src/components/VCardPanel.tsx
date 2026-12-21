@@ -37,7 +37,7 @@ const CONTACT = {
     { label: 'Resume', href: 'https://resume.ericgitangu.com', color: 'text-purple-400', hoverBg: 'hover:bg-purple-500/15' },
     { label: 'LinkedIn', href: 'https://linkedin.com/in/ericgitangu', color: 'text-blue-500', hoverBg: 'hover:bg-blue-500/15' },
     { label: 'GitHub', href: 'https://github.com/ericgitangu', color: 'text-white', hoverBg: 'hover:bg-white/10' },
-    { label: 'Wave Showcase', href: 'https://wave-apply.ericgitangu.com', color: 'text-cyan-400', hoverBg: 'hover:bg-cyan-500/15' },
+    { label: 'Wave Showcase', href: 'https://wave.ericgitangu.com', color: 'text-cyan-400', hoverBg: 'hover:bg-cyan-500/15' },
   ],
 }
 
@@ -67,7 +67,7 @@ function generateVCF(): string {
     `URL:https://resume.ericgitangu.com`,
     `URL:https://linkedin.com/in/ericgitangu`,
     `URL:https://github.com/ericgitangu`,
-    `URL:https://wave-apply.ericgitangu.com`,
+    `URL:https://wave.ericgitangu.com`,
     `NOTE:Senior ML Engineer - LLM & Voice. Building Africa's voice AI future.`,
     'END:VCARD',
   ].join('\r\n')
@@ -96,7 +96,7 @@ function generateQRVCF(): string {
     'N:Gitangu;Eric',
     'TEL:+254708078997',
     `EMAIL:${CONTACT.email}`,
-    'URL:https://wave-apply.ericgitangu.com',
+    'URL:https://wave.ericgitangu.com',
     'END:VCARD',
   ].join('\n')
 }

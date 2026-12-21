@@ -47,7 +47,7 @@ export class WaveSageMakerStack extends cdk.Stack {
       apiName: "wave-langdetect-api",
       corsPreflight: {
         allowOrigins: [
-          "https://wave-apply.ericgitangu.com",
+          "https://wave.ericgitangu.com",
           "http://localhost:3000",
         ],
         allowMethods: [
