@@ -31,7 +31,8 @@ export class WaveVoiceStack extends cdk.Stack {
       new ecr_assets.DockerImageAsset(this, "VoiceLambdaImage", {
         directory: path.join(__dirname, "../../backend"),
         file: "Dockerfile.lambda",
-        platform: ecr_assets.Platform.LINUX_AMD64,
+        // arm64 (Graviton) — kept in step with the shared image in WaveBedrockStack.
+        platform: ecr_assets.Platform.LINUX_ARM64,
       });
 
     // Lambda function — DockerImageFunction with compiled Rust .so
@@ -43,6 +44,8 @@ export class WaveVoiceStack extends cdk.Stack {
       }),
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
+      // Must match the shared arm64 image (WaveBedrockStack).
+      architecture: lambda.Architecture.ARM_64,
       environment: {
         ANTHROPIC_API_KEY_PARAM: "/wave/anthropic-api-key",
         EVENT_BUS_NAME: "wave-ml-events",

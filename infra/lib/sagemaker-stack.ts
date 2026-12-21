@@ -35,6 +35,9 @@ export class WaveSageMakerStack extends cdk.Stack {
         ),
         memorySize: 256,
         timeout: cdk.Duration.seconds(30),
+        // Must match the shared single-arch ECR image, now built linux/arm64
+        // (Graviton) in WaveBedrockStack. The prior amd64 image under an arm64
+        // handler is what produced Runtime.InvalidEntrypoint here.
         architecture: lambda.Architecture.ARM_64,
       }
     );

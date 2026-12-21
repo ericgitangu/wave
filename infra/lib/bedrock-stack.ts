@@ -30,7 +30,11 @@ export class WaveBedrockStack extends cdk.Stack {
     this.dockerImage = new ecr_assets.DockerImageAsset(this, "LambdaImage", {
       directory: path.join(__dirname, "../../backend"),
       file: "Dockerfile.lambda",
-      platform: ecr_assets.Platform.LINUX_AMD64,
+      // arm64 (Graviton). Builds natively on the arm64 build host; the amd64
+      // cross-build under QEMU fails at `pip install maturin` (Python SSL is
+      // unavailable in emulation). Every Wave Lambda that pulls this shared
+      // image must therefore also be arm64 (see each handler's architecture).
+      platform: ecr_assets.Platform.LINUX_ARM64,
     });
 
     // Bedrock sentiment Lambda
@@ -48,6 +52,8 @@ export class WaveBedrockStack extends cdk.Stack {
         ),
         memorySize: 512,
         timeout: cdk.Duration.minutes(2),
+        // Must match the shared arm64 image built above.
+        architecture: lambda.Architecture.ARM_64,
         environment: {
           ML_RESULTS_TABLE: mlTable.tableName,
         },
