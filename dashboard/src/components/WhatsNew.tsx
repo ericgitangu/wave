@@ -61,7 +61,7 @@ const changelog: ChangeEntry[] = [
     title: 'Initial Release',
     items: [
       'Monorepo: Rust+PyO3 backend, Next.js PWA dashboard, CDK infra',
-      'Encrypted submission pipeline with Bearer token auth',
+      'Submission pipeline over HTTPS (TLS) with Bearer token auth',
       'Rust voice classification module',
       'System status page with polling',
     ],

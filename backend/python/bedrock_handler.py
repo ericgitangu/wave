@@ -26,7 +26,7 @@ BEDROCK_CLIENT = boto3.client("bedrock-runtime", region_name="us-east-1")
 DYNAMODB = boto3.resource("dynamodb", region_name="us-east-1")
 TABLE_NAME = os.environ.get("ML_RESULTS_TABLE", "wave-ml-results")
 
-CLAUDE_HAIKU_MODEL = "us.anthropic.claude-3-5-haiku-20241022-v1:0"
+CLAUDE_HAIKU_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
 TITAN_EMBED_MODEL = "amazon.titan-embed-text-v2:0"
 
 

@@ -84,7 +84,7 @@ async function getStatus(): Promise<ProvisionStatus> {
   const results = await Promise.allSettled([
     checkLambda('wave-submission-handler'),
     checkHttp(VOICE_API_URL, 'wave-voice-handler'),
-    checkBedrock('us.anthropic.claude-3-5-haiku-20241022-v1:0'),
+    checkBedrock('us.anthropic.claude-haiku-4-5-20251001-v1:0'),
     checkBedrock('amazon.titan-embed-text-v2:0'),
     checkHttp(LANGDETECT_API_URL, 'wave-langdetect'),
   ])

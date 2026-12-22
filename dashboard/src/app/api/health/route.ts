@@ -10,7 +10,20 @@ const REGION = 'us-east-1'
 const lambdaClient = new LambdaClient({ region: REGION })
 const bedrockClient = new BedrockRuntimeClient({ region: REGION })
 
-type ServiceStatus = 'up' | 'down' | 'degraded'
+// 'unknown' = the service cannot be observed from this host (e.g. the Vercel
+// dashboard has no AWS credentials, so SDK probes return a credentials error).
+// That is deliberately distinct from 'degraded'/'down', which assert a problem.
+type ServiceStatus = 'up' | 'down' | 'degraded' | 'unknown'
+
+// AWS SDK errors that mean "no/invalid credentials on this host" — i.e. we
+// simply cannot see the service from here, not that it is unhealthy.
+const CREDENTIAL_ERRORS = new Set([
+  'CredentialsProviderError',
+  'UnrecognizedClientException',
+  'AccessDeniedException',
+  'ExpiredTokenException',
+  'InvalidSignatureException',
+])
 
 async function probeLambda(functionName: string): Promise<ServiceStatus> {
   try {
@@ -22,12 +35,12 @@ async function probeLambda(functionName: string): Promise<ServiceStatus> {
     )
     return 'up'
   } catch (err: unknown) {
-    const code = (err as { name?: string })?.name
-    // Not deployed yet
+    const code = (err as { name?: string })?.name ?? ''
+    // No credentials to probe with — unobservable from this host.
+    if (CREDENTIAL_ERRORS.has(code)) return 'unknown'
+    // Credentials present but the function is missing — genuinely a problem.
     if (code === 'ResourceNotFoundException') return 'degraded'
-    // Credentials/permissions issues — service exists, access problem
-    if (code === 'AccessDeniedException' || code === 'UnrecognizedClientException') return 'degraded'
-    return 'down'
+    return 'unknown'
   }
 }
 
@@ -36,9 +49,9 @@ const VOICE_API_URL = process.env.NEXT_PUBLIC_VOICE_API_URL
 const LANGDETECT_API_URL = process.env.NEXT_PUBLIC_LANGDETECT_API_URL
   ?? 'https://dzl1p5fct7.execute-api.us-east-1.amazonaws.com/detect-language'
 
-// The dashboard (Vercel) has no AWS credentials, so a Lambda DryRun can only ever
-// say "degraded". Probe the public API Gateway endpoint instead (what users hit),
-// and fall back to the Lambda DryRun when the HTTP probe fails.
+// The dashboard (Vercel) has no AWS credentials, so a Lambda DryRun can only
+// ever report a credentials error. Probe the public API Gateway endpoint
+// instead (what users actually hit), and fall back to the SDK probe otherwise.
 async function probeHttp(url: string, functionName: string): Promise<ServiceStatus> {
   try {
     const res = await fetch(url, {
@@ -55,8 +68,7 @@ async function probeHttp(url: string, functionName: string): Promise<ServiceStat
   return probeLambda(functionName)
 }
 
-async function probeBedrock(modelId: string, lambdaName?: string): Promise<ServiceStatus> {
-  // First try invoking the model directly
+async function probeBedrock(modelId: string): Promise<ServiceStatus> {
   try {
     const body =
       modelId.includes('anthropic')
@@ -82,21 +94,14 @@ async function probeBedrock(modelId: string, lambdaName?: string): Promise<Servi
     return 'up'
   } catch (err: unknown) {
     const name = (err as { name?: string })?.name ?? ''
-    // Throttling means the service IS reachable and working
+    // Throttling means the service IS reachable and working.
     if (name === 'ThrottlingException') return 'up'
-    // If model invoke fails but the backing Lambda exists, report up
-    // (use case form pending or permissions not yet granted)
-    if (lambdaName && (name === 'ResourceNotFoundException' || name === 'AccessDeniedException')) {
-      try {
-        await lambdaClient.send(new InvokeCommand({ FunctionName: lambdaName, InvocationType: 'DryRun' }))
-        return 'up'
-      } catch {
-        return 'degraded'
-      }
-    }
-    if (name === 'ValidationException' || name === 'AccessDeniedException' || name === 'UnrecognizedClientException') return 'degraded'
-    if (name === 'ResourceNotFoundException' || name === 'ModelNotReadyException') return 'degraded'
-    return 'down'
+    // No credentials on this host — Bedrock is private and cannot be probed
+    // from the dashboard. Report 'unknown' rather than a false 'degraded'.
+    if (CREDENTIAL_ERRORS.has(name)) return 'unknown'
+    // Credentials ARE present but the model id is wrong / retired / not ready.
+    if (name === 'ValidationException' || name === 'ResourceNotFoundException' || name === 'ModelNotReadyException') return 'degraded'
+    return 'unknown'
   }
 }
 
@@ -105,13 +110,19 @@ export async function GET() {
     await Promise.allSettled([
       probeLambda('wave-submission-handler'),
       probeHttp(VOICE_API_URL, 'wave-voice-handler'),
-      probeBedrock('us.anthropic.claude-3-5-haiku-20241022-v1:0', 'wave-bedrock-sentiment'),
+      // Verified invocable (us.anthropic.claude-haiku-4-5-20251001-v1:0); the
+      // bare id without the us. inference-profile prefix is rejected as invalid.
+      probeBedrock('us.anthropic.claude-haiku-4-5-20251001-v1:0'),
       probeBedrock('amazon.titan-embed-text-v2:0'),
       probeHttp(LANGDETECT_API_URL, 'wave-langdetect'),
     ])
 
   const resolve = (r: PromiseSettledResult<ServiceStatus>): ServiceStatus =>
-    r.status === 'fulfilled' ? r.value : 'down'
+    r.status === 'fulfilled' ? r.value : 'unknown'
+
+  // DynamoDB is a private resource with no public endpoint and no credentials
+  // on this host, so it is not observable from the dashboard.
+  const dynamodb: ServiceStatus = 'unknown'
 
   return NextResponse.json({
     status: 'healthy',
@@ -122,6 +133,7 @@ export async function GET() {
     bedrock_claude: resolve(bedrockClaude),
     bedrock_titan: resolve(bedrockTitan),
     langdetect: resolve(langDetect),
+    dynamodb,
     services: {
       dashboard: 'up' as ServiceStatus,
       voice_api: resolve(voice),
@@ -129,6 +141,7 @@ export async function GET() {
       bedrock_claude: resolve(bedrockClaude),
       bedrock_titan: resolve(bedrockTitan),
       langdetect: resolve(langDetect),
+      dynamodb,
     },
   })
 }
