@@ -10,7 +10,7 @@ export default function AlignmentPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="space-y-2">
         <p className="eyebrow font-mono text-wave-cyan">Requirements Mapping</p>
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           <span className="bg-gradient-to-r from-wave-cyan to-wave-accent bg-clip-text text-transparent">
             JD Alignment Matrix
           </span>

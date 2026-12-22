@@ -203,7 +203,7 @@ export default function VoiceAgent() {
       {/* Input section */}
       <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-b from-card via-card to-card/80 p-6">
         {/* Subtle glow */}
-        <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-[24rem] rounded-full bg-blue-500/[0.04] blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-full max-w-[24rem] rounded-full bg-blue-500/[0.04] blur-3xl" />
 
         <div className="relative space-y-4">
           {/* Speech language selector */}

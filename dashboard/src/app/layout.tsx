@@ -87,11 +87,11 @@ export default function RootLayout({
             <div className="flex min-h-screen">
               <CollapsibleNav />
               <div className="flex-1 flex flex-col">
-                <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b border-border bg-[var(--card)]/60 px-6 backdrop-blur-md">
+                <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b border-border bg-[var(--card)]/60 pl-14 pr-4 sm:px-6 backdrop-blur-md">
                   <GlobalSearch />
                   <ThemeToggle />
                 </header>
-                <main className="mesh-gradient flex-1 p-6">{children}</main>
+                <main className="mesh-gradient flex-1 overflow-x-hidden p-4 sm:p-6">{children}</main>
                 <Footer />
               </div>
             </div>

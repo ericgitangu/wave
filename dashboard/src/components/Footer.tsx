@@ -100,7 +100,7 @@ export default function Footer() {
                     {href ? (
                       <a
                         href={href}
-                        className="text-xs text-muted-foreground transition-colors hover:text-wave-cyan"
+                        className="text-xs text-muted-foreground transition-colors hover:text-wave-cyan truncate"
                       >
                         {value}
                       </a>

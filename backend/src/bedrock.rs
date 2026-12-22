@@ -1,7 +1,7 @@
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
-/// Build a Claude 3 Haiku request payload for sentiment analysis on mobile money support messages.
+/// Build a Claude Haiku 4.5 request payload for sentiment analysis on mobile money support messages.
 ///
 /// Returns a JSON string ready for `bedrock:InvokeModel` with the given text and language context.
 #[pyfunction]

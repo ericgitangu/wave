@@ -106,7 +106,7 @@ export default function HomePage() {
               <div className="absolute inset-0 -z-10 rounded-full bg-wave-cyan/10 blur-xl" />
             </motion.div>
             <div className="space-y-2 text-center sm:text-left">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+              <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
                 <span className="bg-gradient-to-r from-wave-cyan via-wave-accent to-wave-cyan bg-clip-text text-transparent">
                   {meta.applicant.name}
                 </span>
@@ -118,11 +118,11 @@ export default function HomePage() {
           </div>
 
           {/* Why Eric card — glass morphism */}
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]/40 p-6 backdrop-blur-sm transition-all duration-300 hover:border-wave-cyan/30 hover:shadow-lg hover:shadow-wave-cyan/5">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]/40 p-4 sm:p-6 backdrop-blur-sm transition-all duration-300 hover:border-wave-cyan/30 hover:shadow-lg hover:shadow-wave-cyan/5">
             <h2 className="mb-3 text-lg font-semibold text-foreground">
               Why Eric for Wave
             </h2>
-            <p className="leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
               10+ years of full-stack engineering with deep Python, Rust, and TypeScript expertise.
               3 years of focused AI/ML work spanning LLMs, RAG systems, and voice agents.
               7 years building products for African markets including M-PESA integrations,
@@ -164,7 +164,7 @@ export default function HomePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.8 }}
-          className="flex flex-wrap gap-4 pb-8"
+          className="flex flex-col gap-3 pb-8 sm:flex-row sm:gap-4"
         >
           <Link
             href="/alignment"

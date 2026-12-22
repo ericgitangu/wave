@@ -23,7 +23,7 @@ export default function ProjectsPage() {
         className="space-y-2"
       >
         <p className="eyebrow font-mono text-wave-cyan">Portfolio</p>
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           <span className="bg-gradient-to-r from-wave-cyan to-wave-accent bg-clip-text text-transparent">
             Wave-Relevant Projects
           </span>

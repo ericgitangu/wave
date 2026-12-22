@@ -133,7 +133,7 @@ export default function VoiceDemoPage() {
           </div>
           <div>
             <p className="eyebrow font-mono text-wave-cyan">Live Demo</p>
-            <h1 className="text-3xl font-bold tracking-tight">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               <span className="bg-gradient-to-r from-wave-cyan to-wave-accent bg-clip-text text-transparent">
                 Afri-Voice Demo
               </span>
@@ -230,7 +230,7 @@ export default function VoiceDemoPage() {
         <h3 className="eyebrow mb-2 font-mono text-muted-foreground">
           How It Works
         </h3>
-        <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+        <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:flex-wrap">
           {[
             'Browser Speech API captures audio',
             'Text sent to /api/voice endpoint',

@@ -41,20 +41,20 @@ export default function StatusPage() {
   return (
     <ProvisioningGate>
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div className="min-w-0 space-y-2">
           <p className="eyebrow font-mono text-wave-cyan">Infrastructure</p>
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             <span className="bg-gradient-to-r from-wave-cyan to-wave-accent bg-clip-text text-transparent">
               System Status
             </span>
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm text-muted-foreground sm:text-base">
             Real-time health, submission acknowledgements, and performance metrics.
             {isPolling && <span className="ml-2 text-xs text-wave-accent">Polling every 30s</span>}
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={refreshNow} className="shrink-0 gap-2 border-wave-cyan/20 hover:border-wave-cyan/40 hover:bg-wave-cyan/5">
+        <Button variant="outline" size="sm" onClick={refreshNow} className="shrink-0 gap-2 self-start border-wave-cyan/20 hover:border-wave-cyan/40 hover:bg-wave-cyan/5">
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>
@@ -173,43 +173,45 @@ export default function StatusPage() {
             No submissions tracked yet. Submit your resume to see acknowledgements here.
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[100px]">ID</TableHead>
-                <TableHead>Timestamp</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Endpoint</TableHead>
-                <TableHead className="hidden md:table-cell">Name</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {submissions.map((ack) => (
-                <TableRow key={ack.id} className={lastAck?.id === ack.id ? 'bg-accent/50' : ''}>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
-                    {ack.id}
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
-                    {new Date(ack.timestamp).toLocaleString()}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className={`text-xs ${ackStatusStyle[ack.status] ?? ''}`}
-                    >
-                      {ack.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">
-                    {ack.endpoint}
-                  </TableCell>
-                  <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
-                    {ack.name ?? '-'}
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[100px]">ID</TableHead>
+                  <TableHead>Timestamp</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="hidden sm:table-cell">Endpoint</TableHead>
+                  <TableHead className="hidden md:table-cell">Name</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {submissions.map((ack) => (
+                  <TableRow key={ack.id} className={lastAck?.id === ack.id ? 'bg-accent/50' : ''}>
+                    <TableCell className="font-mono text-xs text-muted-foreground whitespace-nowrap">
+                      {ack.id}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                      {new Date(ack.timestamp).toLocaleString()}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="secondary"
+                        className={`text-xs ${ackStatusStyle[ack.status] ?? ''}`}
+                      >
+                        {ack.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="hidden max-w-[200px] truncate text-xs text-muted-foreground sm:table-cell">
+                      {ack.endpoint}
+                    </TableCell>
+                    <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
+                      {ack.name ?? '-'}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </motion.div>
 

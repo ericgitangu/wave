@@ -149,20 +149,20 @@ export default function SubmissionsPage() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-start justify-between gap-4"
+        className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
       >
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <p className="eyebrow font-mono text-wave-cyan">API Integration</p>
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             <span className="bg-gradient-to-r from-wave-cyan to-wave-accent bg-clip-text text-transparent">
               Submissions
             </span>
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm text-muted-foreground sm:text-base">
             Trigger and track resume submissions to Wave&apos;s API.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={refreshNow} className="shrink-0 gap-2">
+        <Button variant="outline" size="sm" onClick={refreshNow} className="shrink-0 gap-2 self-start border-wave-cyan/20 hover:border-wave-cyan/40 hover:bg-wave-cyan/5">
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>
@@ -232,53 +232,55 @@ export default function SubmissionsPage() {
             </p>
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[120px]">ID</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Endpoint</TableHead>
-                <TableHead className="hidden md:table-cell">Name</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {submissions.map((sub) => {
-                const date = new Date(sub.timestamp)
-                return (
-                  <TableRow
-                    key={sub.id}
-                    className={lastAck?.id === sub.id ? 'bg-accent/50' : ''}
-                  >
-                    <TableCell className="font-mono text-xs text-muted-foreground">
-                      {sub.id}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {date.toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {date.toLocaleTimeString()}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant="secondary"
-                        className={cn('text-xs', ackStatusStyle[sub.status] ?? '')}
-                      >
-                        {sub.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">
-                      {sub.endpoint}
-                    </TableCell>
-                    <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
-                      {sub.name ?? '-'}
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[100px]">ID</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead className="hidden sm:table-cell">Time</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="hidden sm:table-cell">Endpoint</TableHead>
+                  <TableHead className="hidden md:table-cell">Name</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {submissions.map((sub) => {
+                  const date = new Date(sub.timestamp)
+                  return (
+                    <TableRow
+                      key={sub.id}
+                      className={lastAck?.id === sub.id ? 'bg-accent/50' : ''}
+                    >
+                      <TableCell className="font-mono text-xs text-muted-foreground whitespace-nowrap">
+                        {sub.id}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                        {date.toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="hidden text-xs text-muted-foreground whitespace-nowrap sm:table-cell">
+                        {date.toLocaleTimeString()}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="secondary"
+                          className={cn('text-xs', ackStatusStyle[sub.status] ?? '')}
+                        >
+                          {sub.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="hidden max-w-[200px] truncate text-xs text-muted-foreground sm:table-cell">
+                        {sub.endpoint}
+                      </TableCell>
+                      <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
+                        {sub.name ?? '-'}
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </motion.div>
 
