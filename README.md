@@ -66,7 +66,7 @@ graph TB
 | Submission Lambda | POSTs resume JSON to Wave's API, logs to DynamoDB, publishes to EventBridge | The actual job application mechanism |
 | Bedrock Titan | Generates 256-dim embeddings for semantic search across support tickets | Search/similarity for support message routing |
 | Bedrock Claude 3.5 Haiku | Sentiment analysis (positive/negative/neutral) + complaint classification via US inference profile | Understanding customer sentiment at scale |
-| SageMaker | XLM-RoBERTa model detecting 20 languages (incl. Swahili, Wolof, French) | Wave operates across West/East Africa — language detection is critical |
+| LangDetect Lambda | `langdetect` library in a Lambda behind API Gateway, detecting 55 languages (incl. Swahili, French, Wolof); replaced the SageMaker XLM-RoBERTa endpoint | Wave operates across West/East Africa — language detection is critical |
 
 **Endpoints (post-deploy):**
 
@@ -269,7 +269,7 @@ flyctl secrets set \
 
 ## DNS Setup
 
-The dashboard is deployed to Fly.io as `wave-apply-ericgitangu.fly.dev`.
+The dashboard is deployed to Vercel and served at `wave.ericgitangu.com`.
 
 To use a custom domain (`wave.ericgitangu.com`):
 
