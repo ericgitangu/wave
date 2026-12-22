@@ -1,7 +1,7 @@
 """Lambda handler for Bedrock sentiment analysis and embeddings.
 
 Receives events from EventBridge (wave.voice / VoiceClassification), runs
-sentiment analysis via Claude 3 Haiku and semantic embedding via Titan
+sentiment analysis via Claude Haiku 4.5 and semantic embedding via Titan
 Embeddings V2, then persists results to DynamoDB.
 
 Architecture: Rust handles fast serialization/parsing (PyO3), Python handles
@@ -31,7 +31,7 @@ TITAN_EMBED_MODEL = "amazon.titan-embed-text-v2:0"
 
 
 def analyze_sentiment(text: str, language: str) -> dict[str, Any]:
-    """Call Claude 3 Haiku via Bedrock for sentiment analysis."""
+    """Call Claude Haiku 4.5 via Bedrock for sentiment analysis."""
     request_body = build_sentiment_request(text, language)
 
     response = BEDROCK_CLIENT.invoke_model(

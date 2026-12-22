@@ -62,12 +62,15 @@ export class WaveBedrockStack extends cdk.Stack {
 
     mlTable.grantReadWriteData(sentimentFn);
 
-    // Bedrock permissions: Claude 3 Haiku + Titan Embeddings V2
+    // Bedrock permissions: Claude Haiku 4.5 (via the US cross-region
+    // inference profile) + Titan Embeddings V2. A cross-region profile needs
+    // the profile ARN plus the foundation model in every US region it routes to.
     sentimentFn.addToRolePolicy(
       new iam.PolicyStatement({
         actions: ["bedrock:InvokeModel"],
         resources: [
-          `arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0`,
+          `arn:aws:bedrock:us-east-1:${this.account}:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0`,
+          `arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0`,
           `arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0`,
         ],
       })
