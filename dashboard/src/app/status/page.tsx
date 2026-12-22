@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Activity, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Clock, Brain, Cpu } from 'lucide-react'
+import { Activity, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Clock, Brain, Cpu, HelpCircle } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -20,6 +20,7 @@ import { useAppStatus } from '@/context/app-status-context'
 const statusIcon = (s: string) => {
   if (s === 'up' || s === 'healthy') return <CheckCircle2 className="h-5 w-5 text-emerald-500" />
   if (s === 'degraded') return <AlertTriangle className="h-5 w-5 text-amber-500" />
+  if (s === 'unknown') return <HelpCircle className="h-5 w-5 text-muted-foreground" />
   return <XCircle className="h-5 w-5 text-red-500" />
 }
 
@@ -124,6 +125,13 @@ export default function StatusPage() {
           </CardContent>
         </Card>
       </motion.div>
+
+      <p className="text-xs text-muted-foreground">
+        &ldquo;Unknown&rdquo; means the service is a private AWS resource (Bedrock, DynamoDB) or
+        requires AWS credentials the dashboard host does not have, so it cannot be probed from here —
+        this is not an outage. The Voice and Lang-Detect APIs are probed live via their public API
+        Gateway endpoints; their real state is shown above.
+      </p>
 
       {/* Submission Count */}
       <motion.div

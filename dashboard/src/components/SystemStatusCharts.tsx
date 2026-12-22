@@ -38,6 +38,7 @@ const STATUS_COLORS: Record<string, string> = {
   healthy: 'bg-green-500',
   degraded: 'bg-amber-500',
   down: 'bg-red-500',
+  unknown: 'bg-muted-foreground/40',
 }
 
 interface ServiceEntry {
@@ -55,7 +56,7 @@ export default function SystemStatusCharts() {
     { name: 'Bedrock (Claude)', status: health.bedrock_claude },
     { name: 'Bedrock (Titan)', status: health.bedrock_titan },
     { name: 'Lang Detect', status: health.langdetect },
-    { name: 'DynamoDB', status: health.submission },
+    { name: 'DynamoDB', status: health.dynamodb },
   ]
 
   return (

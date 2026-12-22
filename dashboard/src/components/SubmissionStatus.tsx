@@ -23,7 +23,7 @@ const STATUS_DETAIL: Record<string, string> = {
   pending:
     'Application queued. The Rust submission handler is validating the JSON payload before transmission.',
   processing:
-    'Transmitting the encrypted JSON payload to Wave\'s submission endpoint.',
+    'Transmitting the JSON payload to Wave\'s submission endpoint over HTTPS (TLS).',
 }
 
 const PIPELINE_STEPS = [

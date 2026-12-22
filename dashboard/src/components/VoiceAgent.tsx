@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mic, MicOff, Send, Loader2, Volume2, Globe, Zap, Brain, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -26,6 +26,22 @@ const LANG_LABELS: Record<string, { name: string; flag: string; color: string }>
   pt: { name: 'Portuguese', flag: '🇲🇿', color: 'from-sky-500/20 to-blue-500/20 border-sky-500/30' },
   ar: { name: 'Arabic', flag: '🇲🇦', color: 'from-pink-500/20 to-rose-500/20 border-pink-500/30' },
 }
+
+// Per-language BCP-47 tags for the Web Speech API. Actual transcription support
+// depends on the browser/OS; unsupported picks fall back to typed input. Wolof
+// (wo) has no Web Speech recognizer anywhere, so it is typed-only by design.
+const STT_OPTIONS: { code: string; bcp47: string | null }[] = [
+  { code: 'en', bcp47: 'en-US' },
+  { code: 'sw', bcp47: 'sw-KE' },
+  { code: 'fr', bcp47: 'fr-FR' },
+  { code: 'wo', bcp47: null },
+  { code: 'ha', bcp47: 'ha-NG' },
+  { code: 'yo', bcp47: 'yo-NG' },
+  { code: 'am', bcp47: 'am-ET' },
+  { code: 'lg', bcp47: 'lg-UG' },
+  { code: 'pt', bcp47: 'pt-PT' },
+  { code: 'ar', bcp47: 'ar-SA' },
+]
 
 const INTENT_ICONS: Record<string, { icon: string; label: string }> = {
   check_balance: { icon: '💰', label: 'Check Balance' },
@@ -105,10 +121,22 @@ export default function VoiceAgent() {
   const [result, setResult] = useState<VoiceResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [history, setHistory] = useState<{ text: string; result: VoiceResult }[]>([])
+  const [sttCode, setSttCode] = useState('en')
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null)
 
+  const sttOption = useMemo(
+    () => STT_OPTIONS.find((o) => o.code === sttCode) ?? STT_OPTIONS[0],
+    [sttCode]
+  )
+
   const startListening = useCallback(() => {
+    // Wolof (and any option without a BCP-47 tag) has no browser recognizer.
+    if (!sttOption.bcp47) {
+      setError(`${LANG_LABELS[sttOption.code]?.name ?? 'This language'} has no browser speech-to-text — please type the command instead.`)
+      return
+    }
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
     if (!SR) {
@@ -119,7 +147,7 @@ export default function VoiceAgent() {
     const recognition = new SR()
     recognition.continuous = false
     recognition.interimResults = false
-    recognition.lang = 'sw-KE'
+    recognition.lang = sttOption.bcp47
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     recognition.onresult = (event: any) => {
@@ -134,7 +162,7 @@ export default function VoiceAgent() {
     recognitionRef.current = recognition
     recognition.start()
     setListening(true)
-  }, [])
+  }, [sttOption])
 
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop()
@@ -178,6 +206,28 @@ export default function VoiceAgent() {
         <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-[24rem] rounded-full bg-blue-500/[0.04] blur-3xl" />
 
         <div className="relative space-y-4">
+          {/* Speech language selector */}
+          <div className="flex items-center gap-2">
+            <label htmlFor="stt-lang" className="text-[10px] uppercase tracking-wider text-muted-foreground/60">
+              Speech language
+            </label>
+            <select
+              id="stt-lang"
+              value={sttCode}
+              onChange={(e) => {
+                setSttCode(e.target.value)
+                setError(null)
+              }}
+              className="rounded-lg border border-border/50 bg-background/60 px-2 py-1 text-xs text-foreground outline-none focus:border-blue-500/50"
+            >
+              {STT_OPTIONS.map((o) => (
+                <option key={o.code} value={o.code}>
+                  {LANG_LABELS[o.code]?.flag} {LANG_LABELS[o.code]?.name}{o.bcp47 ? '' : ' (type only)'}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Mic button + input */}
           <div className="flex items-center gap-3">
             <button
@@ -243,6 +293,14 @@ export default function VoiceAgent() {
               Listening — speak now, tap mic to stop
             </motion.p>
           )}
+
+          {/* Honest STT note */}
+          <p className="text-[11px] leading-relaxed text-muted-foreground/60">
+            Speech-to-text runs in your browser (Web Speech API); available languages vary by
+            browser and OS, and unsupported picks fall back to typed input. Wolof has no browser
+            recognizer, so it is typed-only. Every command — spoken or typed — is classified by the
+            same engine.
+          </p>
 
           {/* Example phrases */}
           <div className="flex flex-wrap gap-2">

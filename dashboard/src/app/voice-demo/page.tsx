@@ -15,7 +15,7 @@ const FEATURES = [
   {
     icon: Brain,
     title: 'Intent Classification',
-    description: 'Rust tokenizer classifies balance, transfer, account, help, greeting',
+    description: 'Keyword engine maps balance, transfer, account, help, greeting across 10 languages',
     color: 'from-purple-500/15 to-violet-500/15',
     iconColor: 'text-purple-400',
   },
@@ -28,8 +28,8 @@ const FEATURES = [
   },
   {
     icon: Zap,
-    title: 'Sub-100ms Latency',
-    description: 'Rust-speed classification with encrypted API responses',
+    title: 'Low Latency',
+    description: 'Typically 100–300 ms round trip; classification is sub-millisecond, JSON over HTTPS (TLS)',
     color: 'from-amber-500/15 to-orange-500/15',
     iconColor: 'text-amber-400',
   },
@@ -234,9 +234,9 @@ export default function VoiceDemoPage() {
           {[
             'Browser Speech API captures audio',
             'Text sent to /api/voice endpoint',
-            'Rust tokenizer classifies language + intent',
+            'Keyword engine classifies language + intent',
             'Response generated per language/currency',
-            'Encrypted payload returned to client',
+            'JSON response returned over HTTPS (TLS)',
           ].map((step, i) => (
             <div key={step} className="flex items-center gap-2">
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-wave-cyan/10 text-[10px] font-bold text-wave-cyan">

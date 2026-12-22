@@ -18,13 +18,16 @@ interface SubmissionAck {
   email?: string
 }
 
+type HealthState = 'up' | 'down' | 'degraded' | 'unknown'
+
 interface SystemHealth {
-  dashboard: 'up' | 'down' | 'degraded'
-  voice_api: 'up' | 'down' | 'degraded'
-  submission: 'up' | 'down' | 'degraded'
-  bedrock_claude: 'up' | 'down' | 'degraded'
-  bedrock_titan: 'up' | 'down' | 'degraded'
-  langdetect: 'up' | 'down' | 'degraded'
+  dashboard: HealthState
+  voice_api: HealthState
+  submission: HealthState
+  bedrock_claude: HealthState
+  bedrock_titan: HealthState
+  langdetect: HealthState
+  dynamodb: HealthState
   last_check: string
 }
 
@@ -41,9 +44,10 @@ const defaultHealth: SystemHealth = {
   dashboard: 'down',
   voice_api: 'down',
   submission: 'down',
-  bedrock_claude: 'down',
-  bedrock_titan: 'down',
+  bedrock_claude: 'unknown',
+  bedrock_titan: 'unknown',
   langdetect: 'down',
+  dynamodb: 'unknown',
   last_check: new Date().toISOString(),
 }
 
@@ -64,10 +68,11 @@ export function AppStatusProvider({ children }: { children: ReactNode }) {
         setHealth({
           dashboard: data.dashboard ?? 'up',
           voice_api: data.voice_api ?? 'down',
-          submission: data.submission ?? 'down',
-          bedrock_claude: data.bedrock_claude ?? 'down',
-          bedrock_titan: data.bedrock_titan ?? 'down',
+          submission: data.submission ?? 'unknown',
+          bedrock_claude: data.bedrock_claude ?? 'unknown',
+          bedrock_titan: data.bedrock_titan ?? 'unknown',
           langdetect: data.langdetect ?? 'down',
+          dynamodb: data.dynamodb ?? 'unknown',
           last_check: new Date().toISOString(),
         })
       } else {
