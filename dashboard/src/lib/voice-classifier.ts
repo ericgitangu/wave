@@ -185,36 +185,54 @@ function normalizeOther(text: string): string {
   return text.toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
-/** Count keyword hits: word-boundary for single Latin words, substring otherwise. */
-function countHits(normalized: string, tokens: Set<string>, keywords: string[], latin: boolean): number {
+/**
+ * Count keyword hits. Single-word keywords match differently per script:
+ *   - latin:  whole-token match (word boundaries)
+ *   - arabic: whole token OR token that starts with the keyword, so clitic
+ *             suffixes work ("رصيدي" = "رصيد"+"ي") but a keyword is never matched
+ *             as an interior substring (otherwise "كم" would match inside
+ *             "عليكم", the greeting "as-salamu alaykum").
+ *   - geez:   substring, because verb roots appear inside inflected forms
+ *             (e.g. "ላክ" inside "መላክ").
+ * Multi-word phrases always match as substrings.
+ */
+function countHits(normalized: string, tokens: Set<string>, keywords: string[], script: LangSpec['script']): number {
   let hits = 0
   for (const kw of keywords) {
-    if (latin && !kw.includes(' ')) {
+    if (kw.includes(' ')) {
+      if (normalized.includes(kw)) hits++
+    } else if (script === 'latin') {
       if (tokens.has(kw)) hits++
-    } else if (normalized.includes(kw)) {
-      hits++
+    } else if (script === 'arabic') {
+      if (tokens.has(kw)) {
+        hits++
+      } else {
+        for (const t of tokens) {
+          if (t.startsWith(kw)) { hits++; break }
+        }
+      }
+    } else {
+      if (normalized.includes(kw)) hits++
     }
   }
   return hits
 }
 
 function scoreLanguage(spec: LangSpec, normalized: string, tokens: Set<string>): number {
-  const latin = spec.script === 'latin'
-  let score = countHits(normalized, tokens, spec.markers, latin)
+  let score = countHits(normalized, tokens, spec.markers, spec.script)
   for (const kws of Object.values(spec.intents)) {
-    score += countHits(normalized, tokens, kws as string[], latin)
+    score += countHits(normalized, tokens, kws as string[], spec.script)
   }
   return score
 }
 
 function bestIntentFor(spec: LangSpec, normalized: string, tokens: Set<string>): { intent: Intent; hits: number } {
-  const latin = spec.script === 'latin'
   let best: Intent = 'unknown'
   let bestHits = 0
   for (const intent of INTENT_ORDER) {
     const kws = spec.intents[intent]
     if (!kws) continue
-    const hits = countHits(normalized, tokens, kws, latin)
+    const hits = countHits(normalized, tokens, kws, spec.script)
     if (hits > bestHits) {
       bestHits = hits
       best = intent

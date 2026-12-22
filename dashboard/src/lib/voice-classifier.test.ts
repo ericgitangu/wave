@@ -134,6 +134,19 @@ for (const c of FREEFORM) {
   test(`freeform: ${c.lang}/${c.intent} "${c.text}"`, () => runCase(c, 'freeform'))
 }
 
+// --- Arabic clitic/substring regression: the greeting "as-salamu alaykum"
+//     must not be mis-read as check_balance because "كم" is inside "عليكم".
+test('trap: "السلام عليكم" is Arabic greeting (not check_balance)', () => {
+  const r = classify('السلام عليكم')
+  assert.equal(r.language, 'ar')
+  assert.equal(r.intent, 'greeting')
+})
+test('trap: "كم المبلغ المتبقي" still resolves Arabic check_balance', () => {
+  const r = classify('كم المبلغ المتبقي')
+  assert.equal(r.language, 'ar')
+  assert.equal(r.intent, 'check_balance')
+})
+
 // --- Regression traps called out in the brief.
 test('trap: "Check my balance" is English (not Swahili)', () => {
   assert.equal(classify('Check my balance').language, 'en')
