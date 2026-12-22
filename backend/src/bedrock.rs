@@ -49,8 +49,16 @@ pub fn parse_sentiment_response(response_json: &str) -> PyResult<String> {
         .and_then(|block| block["text"].as_str())
         .ok_or_else(|| PyValueError::new_err("missing content[0].text in response"))?;
 
-    // Parse the inner JSON from Claude's response text
-    let sentiment: serde_json::Value = serde_json::from_str(content_text)
+    // Parse the inner JSON from Claude's response text.
+    // Newer Claude models (e.g. Claude Haiku 4.5) wrap the JSON in a ```json ... ```
+    // markdown fence or add prose despite the "respond ONLY with JSON" instruction, so
+    // slice from the first '{' to the last '}' to recover the JSON object before parsing.
+    let json_slice = match (content_text.find('{'), content_text.rfind('}')) {
+        (Some(start), Some(end)) if end >= start => &content_text[start..=end],
+        _ => content_text,
+    };
+
+    let sentiment: serde_json::Value = serde_json::from_str(json_slice)
         .map_err(|e| PyValueError::new_err(format!("failed to parse sentiment JSON: {e}")))?;
 
     // Validate required fields
@@ -141,6 +149,22 @@ mod tests {
     fn test_parse_sentiment_response_invalid_json() {
         let result = parse_sentiment_response("not json");
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn test_parse_sentiment_response_fenced_json() {
+        // Claude Haiku 4.5 wraps JSON in a ```json ... ``` markdown fence.
+        let response = serde_json::json!({
+            "content": [{
+                "type": "text",
+                "text": "```json\n{\n  \"sentiment\": \"positive\",\n  \"category\": \"praise\",\n  \"confidence\": 0.98,\n  \"summary\": \"Customer loves it\"\n}\n```"
+            }],
+            "stop_reason": "end_turn"
+        });
+        let result = parse_sentiment_response(&response.to_string()).unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&result).unwrap();
+        assert_eq!(parsed["sentiment"], "positive");
+        assert_eq!(parsed["category"], "praise");
     }
 
     #[test]
