@@ -34,6 +34,15 @@ pub fn build_sentiment_request(text: &str, language: &str) -> PyResult<String> {
     Ok(payload.to_string())
 }
 
+/// Return the outermost `{ ... }` slice of `text`, or `text` unchanged if none.
+/// Tolerates markdown code fences and leading/trailing prose around the JSON.
+fn extract_json_object(text: &str) -> &str {
+    match (text.find('{'), text.rfind('}')) {
+        (Some(start), Some(end)) if end > start => &text[start..=end],
+        _ => text,
+    }
+}
+
 /// Parse a Claude 3 Haiku response from Bedrock into a structured sentiment result.
 ///
 /// Expects the raw JSON response from `bedrock:InvokeModel`. Extracts the text content
@@ -50,7 +59,9 @@ pub fn parse_sentiment_response(response_json: &str) -> PyResult<String> {
         .ok_or_else(|| PyValueError::new_err("missing content[0].text in response"))?;
 
     // Parse the inner JSON from Claude's response text
-    let sentiment: serde_json::Value = serde_json::from_str(content_text)
+    // Newer Claude models (Haiku 4.5) wrap the JSON in a ```json fence despite
+    // "respond ONLY with JSON"; extract the outermost object so both shapes parse.
+    let sentiment: serde_json::Value = serde_json::from_str(extract_json_object(content_text))
         .map_err(|e| PyValueError::new_err(format!("failed to parse sentiment JSON: {e}")))?;
 
     // Validate required fields
@@ -156,5 +167,27 @@ mod tests {
     fn test_build_embedding_request_empty() {
         let result = build_embedding_request("");
         assert!(result.is_err());
+    }
+}
+
+#[cfg(test)]
+mod fence_tests {
+    use super::extract_json_object;
+
+    #[test]
+    fn strips_markdown_fence() {
+        let t = "```json\n{\"sentiment\": \"positive\"}\n```";
+        assert_eq!(extract_json_object(t), "{\"sentiment\": \"positive\"}");
+    }
+
+    #[test]
+    fn bare_json_unchanged() {
+        let t = "{\"a\": 1}";
+        assert_eq!(extract_json_object(t), t);
+    }
+
+    #[test]
+    fn no_object_returns_input() {
+        assert_eq!(extract_json_object("no json here"), "no json here");
     }
 }
