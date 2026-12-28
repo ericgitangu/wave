@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { guardPost } from '@/lib/guard'
 
 const SYSTEM_PROMPT = `You are an AI assistant for Eric Gitangu's Wave application. Answer questions about his experience, projects, and fit for the Senior ML Engineer (LLM & Voice) role. Be concise and specific. Use data from his resume and projects.
 
@@ -29,7 +30,14 @@ Feel free to ask about any specific project, skill, or experience area.`
 
 export async function POST(request: NextRequest) {
   try {
-    const { messages } = await request.json()
+    const guarded = await guardPost(request, {
+      scope: 'chat',
+      maxBytes: 64 * 1024,
+      perIp: 30,
+      global: 300,
+    })
+    if ('response' in guarded) return guarded.response
+    const { messages } = guarded.body
 
     if (!messages || !Array.isArray(messages)) {
       return NextResponse.json(
@@ -55,9 +63,10 @@ export async function POST(request: NextRequest) {
       // types don't list between_tools yet, hence the spread.
       ...({ thinking: { type: 'between_tools' } } as Record<string, unknown>),
       system: SYSTEM_PROMPT,
-      messages: messages.map((m: { role: string; content: string }) => ({
-        role: m.role as 'user' | 'assistant',
-        content: m.content,
+      // The widget resends the whole history: keep the recent, bounded part.
+      messages: messages.slice(-20).map((m: { role?: unknown; content?: unknown }) => ({
+        role: m?.role === 'assistant' ? ('assistant' as const) : ('user' as const),
+        content: String(m?.content ?? '').slice(0, 4000),
       })),
     })
 

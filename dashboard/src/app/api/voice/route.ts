@@ -1,3 +1,4 @@
+import { guardPost } from '@/lib/guard'
 import { NextRequest, NextResponse } from 'next/server'
 import { classify } from '@/lib/voice-classifier'
 
@@ -111,10 +112,16 @@ export async function POST(request: NextRequest) {
   const start = performance.now()
 
   try {
-    const body = await request.json()
-    const { text } = body
+    const guarded = await guardPost(request, {
+      scope: 'voice',
+      maxBytes: 4 * 1024,
+      perIp: 60,
+      global: 600,
+    })
+    if ('response' in guarded) return guarded.response
+    const { text } = guarded.body
 
-    if (!text || typeof text !== 'string') {
+    if (!text || typeof text !== 'string' || text.length > 500) {
       return NextResponse.json({ error: 'Missing or invalid "text" field' }, { status: 400 })
     }
 

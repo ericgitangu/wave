@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { cached } from '@/lib/guard'
 import { LambdaClient, GetFunctionCommand } from '@aws-sdk/client-lambda'
 import {
   BedrockRuntimeClient,
@@ -80,7 +81,7 @@ async function checkBedrock(modelId: string): Promise<ServiceState> {
   }
 }
 
-async function getStatus(): Promise<ProvisionStatus> {
+async function probeStatus(): Promise<ProvisionStatus> {
   const results = await Promise.allSettled([
     checkLambda('wave-submission-handler'),
     checkHttp(VOICE_API_URL, 'wave-voice-handler'),
@@ -110,6 +111,10 @@ async function getStatus(): Promise<ProvisionStatus> {
 
   return { overall, services }
 }
+
+// The probes invoke Bedrock and the voice API, so anonymous traffic must not
+// trigger one per request.
+const getStatus = cached(5 * 60_000, probeStatus)
 
 export async function GET() {
   const status = await getStatus()
