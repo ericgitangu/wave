@@ -83,6 +83,13 @@ export class WaveVoiceStack extends cdk.Stack {
       },
     });
 
+    // Public and unauthenticated, with Bedrock downstream: cap the call rate.
+    const stage = httpApi.defaultStage?.node.defaultChild as apigwv2.CfnStage;
+    stage.defaultRouteSettings = {
+      throttlingRateLimit: 2,
+      throttlingBurstLimit: 5,
+    };
+
     httpApi.addRoutes({
       path: "/voice",
       methods: [apigwv2.HttpMethod.POST],

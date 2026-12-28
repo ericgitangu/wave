@@ -47,7 +47,8 @@ export default function ChatWidget() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            messages: [...messages, userMsg],
+            // The API caps the request size, so send only recent turns.
+            messages: [...messages, userMsg].slice(-10),
           }),
         })
 

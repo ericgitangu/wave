@@ -82,6 +82,9 @@ def classify_and_respond(text: str) -> dict[str, Any]:
     }
 
 
+MAX_TEXT_CHARS = 500
+
+
 def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     """API Gateway Lambda handler for voice classification.
 
@@ -96,7 +99,13 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     if "body" in event:
         body = json.loads(event["body"]) if isinstance(event["body"], str) else event["body"]
 
-    text: str = body.get("text", "")
+    text = body.get("text", "")
+    # This API is public and each call reaches Bedrock downstream.
+    if not isinstance(text, str) or len(text) > MAX_TEXT_CHARS:
+        return {
+            "statusCode": 400,
+            "body": json.dumps({"error": f"text must be at most {MAX_TEXT_CHARS} characters"}),
+        }
     if not text.strip():
         return {
             "statusCode": 400,

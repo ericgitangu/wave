@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/voice-classifier.test.ts"
+    "test": "node --test src/lib/voice-classifier.test.ts src/lib/guard.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",

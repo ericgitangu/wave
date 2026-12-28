@@ -59,6 +59,13 @@ export class WaveSageMakerStack extends cdk.Stack {
       },
     });
 
+    // Public and unauthenticated: cap the call rate.
+    const stage = httpApi.defaultStage?.node.defaultChild as apigwv2.CfnStage;
+    stage.defaultRouteSettings = {
+      throttlingRateLimit: 2,
+      throttlingBurstLimit: 5,
+    };
+
     httpApi.addRoutes({
       path: "/detect-language",
       methods: [apigwv2.HttpMethod.POST],

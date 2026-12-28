@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { cached } from '@/lib/guard'
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda'
 import {
   BedrockRuntimeClient,
@@ -105,17 +106,23 @@ async function probeBedrock(modelId: string): Promise<ServiceStatus> {
   }
 }
 
+// The probes invoke Bedrock and the voice API, so anonymous traffic must not
+// trigger one per request.
+const probeAll = cached(5 * 60_000, () =>
+  Promise.allSettled([
+    probeLambda('wave-submission-handler'),
+    probeHttp(VOICE_API_URL, 'wave-voice-handler'),
+    // Verified invocable (us.anthropic.claude-haiku-4-5-20251001-v1:0); the
+    // bare id without the us. inference-profile prefix is rejected as invalid.
+    probeBedrock('us.anthropic.claude-haiku-4-5-20251001-v1:0'),
+    probeBedrock('amazon.titan-embed-text-v2:0'),
+    probeHttp(LANGDETECT_API_URL, 'wave-langdetect'),
+  ])
+)
+
 export async function GET() {
   const [submission, voice, bedrockClaude, bedrockTitan, langDetect] =
-    await Promise.allSettled([
-      probeLambda('wave-submission-handler'),
-      probeHttp(VOICE_API_URL, 'wave-voice-handler'),
-      // Verified invocable (us.anthropic.claude-haiku-4-5-20251001-v1:0); the
-      // bare id without the us. inference-profile prefix is rejected as invalid.
-      probeBedrock('us.anthropic.claude-haiku-4-5-20251001-v1:0'),
-      probeBedrock('amazon.titan-embed-text-v2:0'),
-      probeHttp(LANGDETECT_API_URL, 'wave-langdetect'),
-    ])
+    await probeAll()
 
   const resolve = (r: PromiseSettledResult<ServiceStatus>): ServiceStatus =>
     r.status === 'fulfilled' ? r.value : 'unknown'
